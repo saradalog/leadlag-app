@@ -426,10 +426,11 @@ function renderResults(act,cmp,health){
   else $('#health').innerHTML='<p class="sk">まだ記録がありません。</p>';
   // 表
   const rec=days.slice().reverse();
+  const wd=d=>esc(d.label)+'<span class="muted">（'+'日月火水木金土'[new Date(d.date+'T00:00:00Z').getUTCDay()]+'）</span>';
   $('#dailyTbl').innerHTML='<table><thead><tr><th>日付</th><th>SBI</th><th>楽天</th><th>合計</th><th>累計</th></tr></thead><tbody>'+
-    rec.map((d,i)=>'<tr><td>'+esc(d.label)+(d.ex?' <span class="pill warn">除外</span>':'')+'</td><td class="num '+cls(d.sbi)+'">'+(isFinite(d.sbi)?yen(d.sbi):'')+'</td><td class="num '+cls(d.rak)+'">'+(isFinite(d.rak)?yen(d.rak):'')+'</td><td class="num '+cls(d.total)+'">'+yen(d.total)+'</td><td class="num '+cls(cv[cv.length-1-i])+'">'+yen(cv[cv.length-1-i])+'</td></tr>').join('')+'</tbody></table>';
+    rec.map((d,i)=>'<tr><td>'+wd(d)+(d.ex?' <span class="pill warn">除外</span>':'')+'</td><td class="num '+cls(d.sbi)+'">'+(isFinite(d.sbi)?yen(d.sbi):'')+'</td><td class="num '+cls(d.rak)+'">'+(isFinite(d.rak)?yen(d.rak):'')+'</td><td class="num '+cls(d.total)+'">'+yen(d.total)+'</td><td class="num '+cls(cv[cv.length-1-i])+'">'+yen(cv[cv.length-1-i])+'</td></tr>').join('')+'</tbody></table>';
   $('#recentTbl').innerHTML='<table class="tight"><thead><tr><th>日付</th><th>SBI</th><th>楽天</th><th>合計</th></tr></thead><tbody>'+
-    rec.slice(0,8).map(d=>'<tr><td>'+esc(d.label)+'</td><td class="num">'+(isFinite(d.sbi)?yen(d.sbi):'')+'</td><td class="num">'+(isFinite(d.rak)?yen(d.rak):'')+'</td><td class="num '+cls(d.total)+'">'+yen(d.total)+'</td></tr>').join('')+'</tbody></table>';
+    rec.slice(0,8).map(d=>'<tr><td>'+wd(d)+'</td><td class="num">'+(isFinite(d.sbi)?yen(d.sbi):'')+'</td><td class="num">'+(isFinite(d.rak)?yen(d.rak):'')+'</td><td class="num '+cls(d.total)+'">'+yen(d.total)+'</td></tr>').join('')+'</tbody></table>';
 }
 
 /* ---------- モデル ---------- */
