@@ -99,6 +99,7 @@ input.num{font-family:var(--f-num)}
 [data-view]{display:flex;flex-direction:column;gap:14px}
 .sk{color:var(--muted);font-size:13px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:480px){nav.tabs{gap:0;justify-content:space-between}nav.tabs a{padding-left:5px;padding-right:5px;font-size:13px}}
 html{color-scheme:light}
 @media (prefers-color-scheme: dark){html{color-scheme:dark}}
 body{margin:0;-webkit-text-size-adjust:100%}
@@ -117,6 +118,7 @@ body{margin:0;-webkit-text-size-adjust:100%}
     <a href="javascript:void(0)" role="button" data-tab="results">成績</a>
     <a href="javascript:void(0)" role="button" data-tab="input">損益の入力</a>
     <a href="javascript:void(0)" role="button" data-tab="models">モデル</a>
+    <a href="javascript:void(0)" role="button" data-tab="pm">後場</a>
     <a href="javascript:void(0)" role="button" data-tab="settings" style="margin-left:auto">設定</a>
   </nav>
 </div></header>
@@ -190,6 +192,8 @@ body{margin:0;-webkit-text-size-adjust:100%}
     </div>
   </section>
   <!-- 設定 -->
+  <section data-view="pm" hidden><div id="pm" style="display:flex;flex-direction:column;gap:14px"></div></section>
+
   <section data-view="settings" hidden>
     <div class="card">
       <h2>接続先</h2>
@@ -223,7 +227,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 const jstToday=()=>{const d=new Date(Date.now()+9*3600e3);return d.toISOString().slice(0,10)};
 
 /* ---------- タブ ---------- */
-const TABS=['today','results','input','models','settings'];
+const TABS=['today','results','input','models','pm','settings'];
 function route(h){const t=TABS.includes(h)?h:store.get('ll-tab','today');store.set('ll-tab',t);window.scrollTo(0,0);
   document.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.dataset.view!==t);
   document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.tab===t?'page':'false'));}
@@ -527,4 +531,5 @@ loadAll();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible') loadAll()});
 })();
 </script>
+<script src="pm.js"></script>
 </body></html>

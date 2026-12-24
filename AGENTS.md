@@ -6,3 +6,4 @@
 - データはスプレッドシート「米国シグナル」に付けた Apps Script（コードは非公開 `saradalog/leadlag-signal` の `webapp/Code_api.gs`、合言葉は伏せてある）から受け取る：`action=data`（GET）、`writeActual`（POST、本文JSON）。設定画面のURLと合言葉は localStorage の `ll-cfg`。
 - 「今日の注文」は、本番（`leadlag-signal` の `leadlag_signal.py`）が毎朝書く「アプリ_今日の注文」シートを表示する。
 - 画面を直したら `sw.js` の `CACHE`（`leadlag-shell-vN`）を+1する。
+- 「後場」タブ（`pm.js`）は別の戦略「後場デイトレ」の損益の入力。`action=pm`（GET）・`writePm`（POST）で「後場デイトレ_実売買」シートだけを読み書きし、リードラグの処理・成績とは分けている。
