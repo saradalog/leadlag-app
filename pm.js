@@ -4,6 +4,8 @@
 'use strict';
 const root=document.getElementById('pm'); if(!root) return;
 const FROM='2026-12-25', DAYS=20, STOP=-50000;   // leadlag-signal の pm_daytrade/pm_github.py と同じ決めごと
+const BIZ=['2026-12-25','2026-12-28','2026-12-29','2026-12-30','2027-01-04','2027-01-05','2027-01-06','2027-01-07','2027-01-08','2027-01-12',
+  '2027-01-13','2027-01-14','2027-01-15','2027-01-18','2027-01-19','2027-01-20','2027-01-21','2027-01-22','2027-01-25','2027-01-26'];   // 実験の20営業日
 const $=s=>root.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const yen=v=>(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v)).toLocaleString('ja-JP')+'円';
@@ -36,13 +38,15 @@ root.innerHTML='<div class="tiles" id="pmT"><div class="tile"><div class="lab">�
  '<label class="f" style="flex-basis:100%">空売りできなかった銘柄（なければ空欄）<input id="pmN" autocomplete="off" placeholder="例 7267 8233"></label>'+
  '<label class="f" style="flex-basis:100%">メモ<input id="pmM" autocomplete="off"></label>'+
  '<button class="btn" type="submit">内容を確認する</button></form><div id="pmA" role="status"></div></div>'+
- '<div class="card"><h2>後場デイトレの記録</h2><div class="tbl" id="pmL"><p class="sk">読み込み中…</p></div><p class="small muted">「後場デイトレ_実売買」シートに書き込みます。売買しなかった日も「売買なし」で入れてください。入れ忘れると、翌日の昼の通知は「注文しない」になります。リードラグの成績には入りません。</p></div>';
+ '<div class="card"><h2>後場デイトレの記録</h2><div class="tbl" id="pmL"><p class="sk">読み込み中…</p></div><p class="small muted">「後場デイトレ_実売買」シートに書き込みます。売買しなかった日も、昼のボタンを押さなかった日も「売買なし」で入れてください。入れ忘れると、翌日の昼の通知は「注文しない」になります。リードラグの成績には入りません。</p></div>';
 let rows=[], busy=false, seen=false;
 function draw(vals){
   rows=(vals||[]).slice(1).map(v=>({raw:v,day:toDay(v[0]),pl:toN(v[1])})).filter(r=>r.raw.some(x=>String(x??'').trim()));
-  const bad=rows.filter(r=>!r.day||!isFinite(r.pl)), G=rows.filter(r=>r.day&&isFinite(r.pl)&&r.day>=FROM).sort((a,b)=>a.day<b.day?1:-1);
-  const sum=G.reduce((s,r)=>s+r.pl,0), n=new Set(G.map(r=>r.day)).size, left=sum-STOP;
-  const st=bad.length?['bad','読めない行があります。直るまで売買しない']:sum<=STOP?['bad','停止ラインに達しました。売買しない']:n>=DAYS?['warn','20日終了。一度止めて見直す']:['ok','続けてよい範囲'];
+  const good=r=>BIZ.includes(r.day)&&isFinite(r.pl), days=rows.map(r=>r.day), t=today();
+  const bad=rows.some(r=>!good(r)||days.filter(d=>d===r.day).length>1), G=rows.filter(good).sort((a,b)=>a.day<b.day?1:-1);
+  let sum=0, hit=''; [...G].reverse().forEach(r=>{sum+=r.pl; if(sum<=STOP&&!hit) hit=r.day});   // 一度でも停止ラインに達したら終了。後の利益では再開しない
+  const n=new Set(G.map(r=>r.day)).size, left=hit?0:sum-STOP, miss=BIZ.filter(d=>d<t&&!days.includes(d));
+  const st=hit?['bad',wd(hit)+'に停止ラインに達しました。売買しない']:bad?['bad','日付か金額がおかしい行、または同じ日の行が2つあります。直るまで売買しない']:n>=DAYS||t>BIZ[DAYS-1]?['warn','20営業日終了。一度止めて見直す']:miss.length?['bad',miss.map(wd).join('・')+' が未入力です。入れるまで売買しない']:['ok','続けてよい範囲'];
   $('#pmT').innerHTML='<div class="tile"><div class="lab">後場デイトレの累計</div><div class="val '+cls(sum)+'">'+yen(sum)+'</div><div class="sub"><span class="pill '+st[0]+'">'+st[1]+'</span></div></div>'+
     '<div class="tile"><div class="lab">停止ラインまで</div><div class="val">'+Math.max(0,Math.round(left)).toLocaleString('ja-JP')+'円</div><div class="meter" aria-hidden="true"><i style="width:'+Math.max(0,Math.min(100,left/-STOP*100)).toFixed(0)+'%;background:var('+(left<-STOP*.3?'--bad':'--ok')+')"></i></div><div class="sub">累計−5万円で終了</div></div>'+
     '<div class="tile"><div class="lab">日数</div><div class="val">'+n+' / '+DAYS+'</div><div class="sub">12/25から20営業日</div></div>';
@@ -57,7 +61,7 @@ $('#pmK').addEventListener('change',()=>{const z=$('#pmK').value==='0'; $('#pmY'
 $('#pmF').addEventListener('submit',e=>{
   e.preventDefault(); if(busy) return;
   const d=$('#pmD').value, k=$('#pmK').value, y=k==='0'?0:toN($('#pmY').value), fee=k==='0'||!$('#pmE').value.trim()?'':toN($('#pmE').value);
-  const err=!d?'日付を入れてください。':d<FROM?'12/25より前の日付です。':d>today()?'まだ来ていない日付です。':k===''?'結果（利益・損失・売買なし）を選んでください。':!isFinite(y)?'金額を数字で入れてください。':y<0?'金額にマイナスは付けず、「損失」を選んでください。':fee!==''&&!(fee>=0)?'特別空売り料を数字で入れてください。':'';
+  const err=!d?'日付を入れてください。':d<FROM?'12/25より前の日付です。':d>today()?'まだ来ていない日付です。':!BIZ.includes(d)?'実験の20営業日にない日付です（土日・祝日・年末年始、または期間後）。':k===''?'結果（利益・損失・売買なし）を選んでください。':!isFinite(y)?'金額を数字で入れてください。':y<0?'金額にマイナスは付けず、「損失」を選んでください。':fee!==''&&!(fee>=0)?'特別空売り料を数字で入れてください。':'';
   if(err){$('#pmA').innerHTML=note('bad',err);return}
   const pl=Math.round(y*Number(k))||0, old=rows.find(r=>r.day===d), b={action:'writePm',iso:d,pl,fee,ng:$('#pmN').value.trim(),memo:$('#pmM').value.trim()};
   $('#pmA').innerHTML=note('info','<b>'+esc(wd(d))+'　'+(k==='0'?'売買なし（0円）':yen(pl))+'</b> を書き込みます。'+(old?'前の記録（'+(isFinite(old.pl)?yen(old.pl):'読めない値')+'）に上書きします。':'')+(Math.abs(pl)>30000?'金額が大きめです。桁を確かめてください。':'')+'<div class="row" style="margin-top:8px"><button class="btn" type="button" id="pmW">書き込む</button><button class="btn ghost" type="button" id="pmX">やめる</button></div>');
