@@ -150,7 +150,7 @@ body{margin:0;-webkit-text-size-adjust:100%}
   <section data-view="results" hidden>
     <div class="tiles" id="tiles"><div class="tile"><div class="lab">実際の累計</div><div class="val sk">…</div></div></div>
     <div class="card"><h2>実際の累計と中止ライン</h2><div class="chart" id="chartActual"><p class="sk">読み込み中…</p></div>
-      <div class="legend"><span><i style="background:var(--accent)"></i>実際の累計（円）</span><span><i style="background:var(--bad)"></i>中止ライン（一番高いところ−45万円）</span></div></div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>実際の累計（円）</span><span><i style="background:var(--bad)"></i><span id="stopLab">中止ライン（一番高いところ−45万円）</span></span></div></div>
     <div class="card"><h2>実際と記録の比較</h2><div class="chart" id="chartCmp"><p class="sk">読み込み中…</p></div>
       <div class="legend"><span><i style="background:var(--accent)"></i>実際</span><span><i style="background:var(--muted)"></i>記録（全銘柄を同じ金額で売買した場合）</span></div>
       <p class="small muted" id="cmpNote"></p></div>
@@ -214,6 +214,7 @@ body{margin:0;-webkit-text-size-adjust:100%}
 const SID='1n5Ok6fqIJFpRsoWDeOZmm1MgX1gJWsSMn0jNDTlUcGY';
 const SV='Google Sheets';
 const STOP=450000, BASE_YEN=3000000, MODEL_FROM='2026-11-11';   // 中止ライン：本番（leadlag-signal の settings.json STOP_DD_PCT=0.15）と同じ 片側300万円×15%
+const STOP_TXT='−'+(STOP/1e4).toFixed(0)+'万円';   // 画面に出す金額は STOP から作る（数字を何か所にも書かない。2026-12-29に1か所だけ40万円のまま残った）
 const SH={app:'アプリ_今日の注文', act:'実際売買結果(櫻田入力)', cmp:'実際と記録の比較', perf:'日次成績_前引け',
           health:'実運用チェック', pca:'影_今のPCA_成績_前引け', ols:'影_直接OLS_成績_前引け'};
 const $=s=>document.querySelector(s);
@@ -415,7 +416,8 @@ function renderResults(act,cmp,health){
   $('#tiles').innerHTML=
     '<div class="tile"><div class="lab">実際の累計</div><div class="val '+cls(cum)+'">'+yen(cum)+'</div><div class="sub">'+days.length+'日 ｜ 勝ち '+wins+'日 ・ 負け '+(days.length-wins)+'日</div></div>'+
     '<div class="tile"><div class="lab">一番高いところから</div><div class="val '+cls(dd)+'">'+yen(dd)+'</div><div class="sub">一番高いところ '+yen(peak)+'</div></div>'+
-    '<div class="tile"><div class="lab">中止ラインまで</div><div class="val">'+(left/1e4).toFixed(1)+'万円</div><div class="meter" aria-hidden="true"><i style="width:'+Math.max(0,Math.min(100,left/STOP*100)).toFixed(0)+'%;background:var('+(left<STOP*.3?'--bad':left<STOP*.6?'--warn':'--ok')+')"></i></div><div class="sub">−40万円で自動停止</div></div>';
+    '<div class="tile"><div class="lab">中止ラインまで</div><div class="val">'+(left/1e4).toFixed(1)+'万円</div><div class="meter" aria-hidden="true"><i style="width:'+Math.max(0,Math.min(100,left/STOP*100)).toFixed(0)+'%;background:var('+(left<STOP*.3?'--bad':left<STOP*.6?'--warn':'--ok')+')"></i></div><div class="sub">'+STOP_TXT+'で自動停止</div></div>';
+  const sl=$('#stopLab'); if(sl) sl.textContent='中止ライン（一番高いところ'+STOP_TXT+'）';
   lineChart($('#chartActual'),[{v:pv,c:'var(--bad)',dash:true,w:1.5},{v:cv,c:'var(--accent)',dot:true,w:2.5}],{labels:lab,fmt:v=>(v/1e4).toFixed(0)+'万',aria:'実際の累計損益の推移'});
   // 比較
   const use=cmp.slice(1).filter(r=>r&&r[5]==='○');
