@@ -150,7 +150,7 @@ body{margin:0;-webkit-text-size-adjust:100%}
   <section data-view="results" hidden>
     <div class="tiles" id="tiles"><div class="tile"><div class="lab">実際の累計</div><div class="val sk">…</div></div></div>
     <div class="card"><h2>実際の累計と中止ライン</h2><div class="chart" id="chartActual"><p class="sk">読み込み中…</p></div>
-      <div class="legend"><span><i style="background:var(--accent)"></i>実際の累計（円）</span><span><i style="background:var(--bad)"></i>中止ライン（一番高いところ−40万円）</span></div></div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>実際の累計（円）</span><span><i style="background:var(--bad)"></i>中止ライン（一番高いところ−45万円）</span></div></div>
     <div class="card"><h2>実際と記録の比較</h2><div class="chart" id="chartCmp"><p class="sk">読み込み中…</p></div>
       <div class="legend"><span><i style="background:var(--accent)"></i>実際</span><span><i style="background:var(--muted)"></i>記録（全銘柄を同じ金額で売買した場合）</span></div>
       <p class="small muted" id="cmpNote"></p></div>
@@ -213,7 +213,7 @@ body{margin:0;-webkit-text-size-adjust:100%}
 'use strict';
 const SID='1n5Ok6fqIJFpRsoWDeOZmm1MgX1gJWsSMn0jNDTlUcGY';
 const SV='Google Sheets';
-const STOP=400000, BASE_YEN=3000000, MODEL_FROM='2026-11-11';
+const STOP=450000, BASE_YEN=3000000, MODEL_FROM='2026-11-11';   // 中止ライン：本番（leadlag-signal の settings.json STOP_DD_PCT=0.15）と同じ 片側300万円×15%
 const SH={app:'アプリ_今日の注文', act:'実際売買結果(櫻田入力)', cmp:'実際と記録の比較', perf:'日次成績_前引け',
           health:'実運用チェック', pca:'影_今のPCA_成績_前引け', ols:'影_直接OLS_成績_前引け'};
 const $=s=>document.querySelector(s);
